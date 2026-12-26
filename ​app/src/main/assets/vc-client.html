@@ -1,0 +1,29 @@
+(function () {
+  const STORAGE_KEY = "vc_bridge_last_wss";
+  const urlInput =
+    document.querySelector("#wss-url, #ws-url, #wsUrl, #serverUrl, input[type='url'], input[type='text']");
+  const connectBtn =
+    document.querySelector("#connect-btn, #connectBtn, button[data-action='connect']") ||
+    Array.from(document.querySelectorAll("button")).find((b) =>
+      /اتصال|connect/i.test(b.textContent || "")
+    );
+
+  if (!urlInput) return;
+
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved && !urlInput.value.trim()) {
+    urlInput.value = saved;
+    urlInput.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  const saveUrl = () => {
+    const val = urlInput.value.trim();
+    if (val.startsWith("wss://") || val.startsWith("ws://")) {
+      localStorage.setItem(STORAGE_KEY, val);
+    }
+  };
+
+  urlInput.addEventListener("change", saveUrl);
+  urlInput.addEventListener("blur", saveUrl);
+  connectBtn?.addEventListener("click", saveUrl);
+})();
